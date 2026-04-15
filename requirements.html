@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personnel Requirements Tracking">
+  <meta name="theme-color" content="#1e40af">
+  <title>Personnel Requirements - Research Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Requirements Styles */
+    .requirements-container {
+      margin-top: 24px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    /* Stats Cards */
+    .requirements-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .req-stat-card {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+
+    .req-stat-card:hover {
+      border-color: var(--primary-color);
+    }
+
+    .req-stat-card.active {
+      border-color: var(--primary-color);
+      background: rgba(30, 64, 175, 0.05);
+    }
+
+    .req-stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .req-stat-icon.green { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+    .req-stat-icon.red { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+    .req-stat-icon.orange { background: rgba(245, 158, 11, 0.1); color: var(--warning-color); }
+    .req-stat-icon.blue { background: rgba(30, 64, 175, 0.1); color: var(--primary-color); }
+    .req-stat-icon.purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+
+    .req-stat-content h4 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-dark);
+    }
+
+    .req-stat-content p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 24px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .progress-label span {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 24px;
+      background: var(--bg-light);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success-color), #10b981);
+      border-radius: 12px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-container {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-light);
+    }
+
+    .table-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table thead {
+      background: var(--primary-color);
+      color: var(--bg-white);
+    }
+
+    .data-table th {
+      padding: 12px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .data-table td {
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text-dark);
+      vertical-align: middle;
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table td:last-child {
+      border-right: none;
+    }
+
+    .data-table tbody tr:hover {
+      background: rgba(30, 64, 175, 0.04);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-submitted { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+    .status-pending { background: rgba(245, 158, 11, 0.1); color: var(--warning-color); }
+    .status-for-verification { background: rgba(30, 64, 175, 0.1); color: var(--primary-color); }
+    .status-missing { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+
+    /* Completion Bar in Table */
+    .completion-cell {
+      width: 100px;
+    }
+
+    .mini-progress {
+      height: 8px;
+      background: var(--bg-light);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    /* Document Status Grid */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .doc-item i {
+      font-size: 10px;
+    }
+
+    /* Table Footer */
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--bg-light);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Modal Enhancements */
+    .modal-body {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .form-section {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-section:last-child {
+      border-bottom: none;
+    }
+
+    .form-section h4 {
+      color: var(--primary-color);
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .doc-status-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-status-item label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    /* Buttons */
+    .btn-icon {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-view { background: rgba(30, 64, 175, 0.1); color: var(--primary-color); }
+    .btn-view:hover { background: var(--primary-color); color: white; }
+
+    .btn-edit { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+    .btn-edit:hover { background: var(--success-color); color: white; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .table-container { overflow-x: auto; }
+      .data-table { min-width: 1200px; }
+    }
+
+    @media (max-width: 768px) {
+      .filter-row { flex-direction: column; }
+      .filter-group { width: 100%; }
+      .requirements-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <i class="fas fa-clipboard-check"></i>
+        <span>Personnel Requirements</span>
+      </div>
+      <div class="navbar-user">
+        <span id="userEmail" class="user-email"></span>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm" title="Main Dashboard">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="persons.html" class="btn btn-secondary btn-sm" title="Personnel Registration">
+          <i class="fas fa-users"></i> Personnel
+        </a>
+        <a href="admin.html" class="btn btn-primary btn-sm" id="adminLink" style="display:none;">
+          <i class="fas fa-crown"></i> Admin
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-clipboard-check"></i> Personnel Requirements Tracking</h1>
+        <p class="text-muted">Track document compliance for registered personnel</p>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-secondary" onclick="exportRequirementsCSV()">
+          <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+        <button class="btn btn-primary" onclick="showAddRequirementModal()">
+          <i class="fas fa-plus"></i> Add Requirements
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="progress-container">
+      <div class="progress-label">
+        <span>Overall Document Compliance</span>
+        <span id="overallProgressText">0% Complete</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="overallProgress" style="width: 0%;">0%</div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="requirements-stats">
+      <div class="req-stat-card active" onclick="filterByStatus('all')" id="statAll">
+        <div class="req-stat-icon blue">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="req-stat-content">
+          <h4 id="totalRecords">0</h4>
+          <p>Total Records</p>
+        </div>
+      </div>
+      <div class="req-stat-card" onclick="filterByStatus('complete')" id="statComplete">
+        <div class="req-stat-icon green">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="req-stat-content">
+          <h4 id="completeCount">0</h4>
+          <p>Complete (100%)</p>
+        </div>
+      </div>
+      <div class="req-stat-card" onclick="filterByStatus('missing')" id="statMissing">
+        <div class="req-stat-icon red">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="req-stat-content">
+          <h4 id="missingCount">0</h4>
+          <p>With Missing</p>
+        </div>
+      </div>
+      <div class="req-stat-card" onclick="filterByStatus('pending')" id="statPending">
+        <div class="req-stat-icon orange">
+          <i class="fas fa-hourglass-half"></i>
+        </div>
+        <div class="req-stat-content">
+          <h4 id="pendingCount">0</h4>
+          <p>Pending</p>
+        </div>
+      </div>
+      <div class="req-stat-card" onclick="filterByStatus('verification')" id="statVerification">
+        <div class="req-stat-icon purple">
+          <i class="fas fa-search"></i>
+        </div>
+        <div class="req-stat-content">
+          <h4 id="verificationCount">0</h4>
+          <p>For Verification</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group" style="flex: 2;">
+          <label>Search</label>
+          <input type="text" id="searchInput" placeholder="Search by name, TIN, record number..." oninput="applyFilters()">
+        </div>
+        <!-- Payment filter removed for security -->
+        <div class="filter-group">
+          <label>Person</label>
+          <select id="filterPerson" onchange="applyFilters()">
+            <option value="">All Personnel</option>
+          </select>
+        </div>
+        <div class="filter-group" style="flex: 0; min-width: auto;">
+          <button class="btn btn-secondary btn-sm" onclick="clearFilters()">
+            <i class="fas fa-times"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requirements Table -->
+    <div class="requirements-container">
+      <div class="table-container">
+        <div class="table-header">
+          <h2><i class="fas fa-table"></i> Requirements Checklist</h2>
+          <span id="recordCount">0 records</span>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Name</th>
+              <th>TIN Number</th>
+              <th>Documents</th>
+              <th>Completion</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requirementsTableBody">
+            <!-- Rows will be inserted here -->
+          </tbody>
+        </table>
+
+        <div class="table-footer">
+          <div class="table-info">
+            Showing <span id="showingFrom">0</span> to <span id="showingTo">0</span> of <span id="totalRecords">0</span>
+          </div>
+          <div class="table-pagination">
+            <button class="pagination-btn" id="prevBtn" onclick="prevPage()" disabled>Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button class="pagination-btn" id="nextBtn" onclick="nextPage()" disabled>Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Requirements Modal -->
+  <div id="requirementModal" class="modal">
+    <div class="modal-overlay" onclick="closeModal('requirementModal')"></div>
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2><i class="fas fa-clipboard-list"></i> <span id="reqModalTitle">Add Requirements</span></h2>
+        <button class="modal-close" onclick="closeModal('requirementModal')">&times;</button>
+      </div>
+      <form id="requirementForm" onsubmit="saveRequirement(event)">
+        <div class="modal-body">
+          <input type="hidden" id="requirementId" value="">
+
+          <!-- Basic Identification -->
+          <div class="form-section">
+            <h4><i class="fas fa-id-card"></i> Basic Identification</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Person <span style="color: red;">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user"></i>
+                  <select id="reqPerson" required onchange="onPersonSelect()"></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Record Number</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-hashtag"></i>
+                  <input type="text" id="recordNumber" placeholder="Auto-generated if empty">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sworn Tax Exemption -->
+          <div class="form-section">
+            <h4><i class="fas fa-file-invoice-dollar"></i> Sworn Tax Exemption</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Name</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user"></i>
+                  <input type="text" id="taxName" placeholder="Tax exemption name">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>TIN</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-id-card"></i>
+                  <input type="text" id="taxTIN" placeholder="TIN number">
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Notarized</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-stamp"></i>
+                  <select id="taxNotarized">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Contact Number</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-phone"></i>
+                  <input type="text" id="taxContact" placeholder="Contact number">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Status -->
+          <div class="form-section">
+            <h4><i class="fas fa-file-alt"></i> Required Documents</h4>
+            <div class="doc-status-grid">
+              <div class="doc-status-item">
+                <label>Personal Data Sheet (PDS)</label>
+                <select id="docPds">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Oath of Data Privacy</label>
+                <select id="docOathPrivacy">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Confidentiality of Information</label>
+                <select id="docConfidential">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Sworn Statement on Relatives</label>
+                <select id="docSwornRelatives">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>NBI Clearance</label>
+                <select id="docNbi">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Police Clearance</label>
+                <select id="docPolice">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>School Credentials</label>
+                <select id="docSchool">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Medical Certificate</label>
+                <select id="docMedical">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Contract</label>
+                <select id="docContract">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+              <div class="doc-status-item">
+                <label>Oath</label>
+                <select id="docOath">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="For Verification">For Verification</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial data removed for security -->
+          <!-- Remarks -->
+          <div class="form-section">
+            <h4><i class="fas fa-comment"></i> Remarks</h4>
+            <div class="form-group">
+              <textarea id="remarks" rows="3" placeholder="Additional notes or comments..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('requirementModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Requirements</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/supabase-config.js"></script>
+  <script>
+    // Document fields
+    const docFields = [
+      'pds_status', 'oath_data_privacy_status', 'confidentiality_status',
+      'sworn_statement_relatives_status', 'nbi_clearance_status', 'police_clearance_status',
+      'school_credentials_status', 'medical_certificate_status', 'contract_status', 'oath_status'
+    ];
+
+    let persons = [];
+    let requirements = [];
+    let filteredRequirements = [];
+    let currentPage = 1;
+    const recordsPerPage = 10;
+    let currentStatusFilter = 'all';
+    let isAdmin = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initPage();
+    });
+
+    async function initPage() {
+      try {
+        const { checkIsAdmin } = await import('./js/supabase-config.js');
+        isAdmin = await checkIsAdmin();
+        
+        const adminLink = document.getElementById('adminLink');
+        if (adminLink) adminLink.style.display = isAdmin ? 'inline-flex' : 'none';
+
+        await loadPersons();
+        await loadRequirements();
+      } catch (error) {
+        console.error('Error initializing:', error);
+      }
+    }
+
+    async function loadPersons() {
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        const { data } = await supabase.from('persons').select('id, surname, first_name, middle_name, extension_name');
+        persons = data || [];
+        
+        // Populate person dropdowns
+        const dropdown = document.getElementById('reqPerson');
+        const filterDropdown = document.getElementById('filterPerson');
+        
+        const options = '<option value="">Select Person</option>' + 
+          persons.map(p => `<option value="${p.id}">${getFullName(p)}</option>`).join('');
+        
+        if (dropdown) dropdown.innerHTML = options;
+        if (filterDropdown) filterDropdown.innerHTML = '<option value="">All Personnel</option>' + 
+          persons.map(p => `<option value="${p.id}">${getFullName(p)}</option>`).join('');
+      } catch (error) {
+        console.error('Error loading persons:', error);
+      }
+    }
+
+    async function loadRequirements() {
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        const { data } = await supabase
+          .from('person_requirements')
+          .select('*, person:persons(*)', { count: 'exact' })
+          .order('created_at', { ascending: false });
+        
+        requirements = data || [];
+        filteredRequirements = [...requirements];
+        
+        applyFilters();
+        updateStats();
+        renderTable();
+      } catch (error) {
+        console.error('Error loading requirements:', error);
+      }
+    }
+
+    function getFullName(person) {
+      if (!person) return '-';
+      const parts = [person.first_name, person.middle_name, person.surname, person.extension_name].filter(p => p);
+      return parts.join(' ') || '-';
+    }
+
+    function calculateCompletion(req) {
+      const submitted = docFields.filter(f => req[f] === 'Submitted').length;
+      return Math.round((submitted / 10) * 100);
+    }
+
+    function getStatusClass(status) {
+      const classes = {
+        'Submitted': 'status-submitted',
+        'Pending': 'status-pending',
+        'For Verification': 'status-for-verification',
+        'Missing': 'status-missing'
+      };
+      return classes[status] || 'status-pending';
+    }
+
+    function updateStats() {
+      document.getElementById('totalRecords').textContent = requirements.length;
+      
+      const complete = requirements.filter(r => calculateCompletion(r) === 100).length;
+      const missing = requirements.filter(r => docFields.some(f => r[f] === 'Missing')).length;
+      const pending = requirements.filter(r => docFields.some(f => r[f] === 'Pending')).length;
+      const verification = requirements.filter(r => docFields.some(f => r[f] === 'For Verification')).length;
+
+      document.getElementById('completeCount').textContent = complete;
+      document.getElementById('missingCount').textContent = missing;
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('verificationCount').textContent = verification;
+
+      // Overall progress
+      const overall = requirements.length ? Math.round(requirements.reduce((sum, r) => sum + calculateCompletion(r), 0) / requirements.length) : 0;
+      document.getElementById('overallProgress').style.width = overall + '%';
+      document.getElementById('overallProgress').textContent = overall + '%';
+      document.getElementById('overallProgressText').textContent = overall + '% Complete';
+    }
+
+    function filterByStatus(status) {
+      currentStatusFilter = status;
+      
+      // Update active card
+      document.querySelectorAll('.req-stat-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('stat' + status.charAt(0).toUpperCase() + status.slice(1))?.classList.add('active');
+      
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      // Payment filter removed for security
+      const personId = document.getElementById('filterPerson').value;
+
+      filteredRequirements = requirements.filter(req => {
+        const person = req.person;
+        
+        // Search
+        if (search) {
+          const name = getFullName(person).toLowerCase();
+          const tin = (req.person?.contract_reference?.tin_number || '').toLowerCase();
+          const recordNo = (req.record_number || '').toLowerCase();
+          if (!name.includes(search) && !tin.includes(search) && !recordNo.includes(search)) return false;
+        }
+
+        // Person filter
+        if (personId && req.person_id !== parseInt(personId)) return false;
+
+        // Status filter
+        if (currentStatusFilter === 'complete' && calculateCompletion(req) < 100) return false;
+        if (currentStatusFilter === 'missing' && !docFields.some(f => req[f] === 'Missing')) return false;
+        if (currentStatusFilter === 'pending' && !docFields.some(f => req[f] === 'Pending')) return false;
+        if (currentStatusFilter === 'verification' && !docFields.some(f => req[f] === 'For Verification')) return false;
+
+        return true;
+      });
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      // Payment filter removed
+      document.getElementById('filterPerson').value = '';
+      currentStatusFilter = 'all';
+      document.querySelectorAll('.req-stat-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('statAll').classList.add('active');
+      applyFilters();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('requirementsTableBody');
+      document.getElementById('recordCount').textContent = filteredRequirements.length + ' records';
+
+      if (filteredRequirements.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No requirements records found</td></tr>';
+        return;
+      }
+
+      const start = (currentPage - 1) * recordsPerPage;
+      const end = Math.min(start + recordsPerPage, filteredRequirements.length);
+      const pageData = filteredRequirements.slice(start, end);
+
+      tbody.innerHTML = pageData.map(req => {
+        const person = req.person || {};
+        const completion = calculateCompletion(req);
+        const completionColor = completion === 100 ? 'var(--success-color)' : completion > 50 ? 'var(--warning-color)' : 'var(--danger-color)';
+        
+        return `
+          <tr>
+            <td>${req.record_number || '-'}</td>
+            <td><strong>${getFullName(person)}</strong></td>
+            <td>${req.person?.contract_reference?.tin_number || '-'}</td>
+            <td>
+              <div class="doc-grid">
+                ${docFields.slice(0, 4).map(f => `
+                  <div class="doc-item">
+                    <i class="fas ${req[f] === 'Submitted' ? 'fa-check-circle' : req[f] === 'Missing' ? 'fa-times-circle' : 'fa-clock'}" 
+                        style="color: ${req[f] === 'Submitted' ? 'var(--success-color)' : req[f] === 'Missing' ? 'var(--danger-color)' : 'var(--warning-color)'}"></i>
+                    ${req[f].charAt(0)}
+                  </div>
+                `).join('')}
+                ${docFields.length > 4 ? `<span style="font-size: 10px; color: var(--text-muted);">+${docFields.length - 4} more</span>` : ''}
+              </div>
+            </td>
+            <td class="completion-cell">
+              <span style="font-weight: 600; color: ${completionColor}">${completion}%</span>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" style="width: ${completion}%; background: ${completionColor}"></div>
+              </div>
+            </td>
+            <!-- Payment/Balance columns removed -->
+            <td>
+              <button class="btn-icon btn-view" onclick="viewRequirement(${req.id})" title="View"><i class="fas fa-eye"></i></button>
+              <button class="btn-icon btn-edit" onclick="editRequirement(${req.id})" title="Edit"><i class="fas fa-edit"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Pagination
+      const totalPages = Math.ceil(filteredRequirements.length / recordsPerPage);
+      document.getElementById('showingFrom').textContent = filteredRequirements.length ? start + 1 : 0;
+      document.getElementById('showingTo').textContent = end;
+      document.getElementById('totalRecords').textContent = filteredRequirements.length;
+      document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    }
+
+    function prevPage() { if (currentPage > 1) { currentPage--; renderTable(); } }
+    function nextPage() { if (currentPage < Math.ceil(filteredRequirements.length / recordsPerPage)) { currentPage++; renderTable(); } }
+
+    window.showAddRequirementModal = async function() {
+      document.getElementById('requirementForm').reset();
+      document.getElementById('requirementId').value = '';
+      document.getElementById('reqModalTitle').textContent = 'Add Requirements';
+      await loadPersons();
+      document.getElementById('requirementModal').classList.add('show');
+    };
+
+    window.onPersonSelect = function() {
+      const personId = document.getElementById('reqPerson').value;
+      if (!personId) return;
+      
+      const person = persons.find(p => p.id === parseInt(personId));
+      if (person?.contract_reference) {
+        document.getElementById('taxName').value = getFullName(person);
+        document.getElementById('taxTIN').value = person.contract_reference.tin_number || '';
+      }
+    };
+
+    window.editRequirement = async function(id) {
+      const req = requirements.find(r => r.id === id);
+      if (!req) return;
+
+      document.getElementById('requirementId').value = req.id;
+      document.getElementById('reqModalTitle').textContent = 'Edit Requirements';
+      
+      document.getElementById('reqPerson').value = req.person_id;
+      document.getElementById('recordNumber').value = req.record_number || '';
+      document.getElementById('taxName').value = req.tax_exemption_name || '';
+      document.getElementById('taxTIN').value = req.tax_exemption_tin || '';
+      document.getElementById('taxNotarized').value = req.tax_exemption_notarized || '';
+      document.getElementById('taxContact').value = req.tax_exemption_contact || '';
+      
+      document.getElementById('docPds').value = req.pds_status || 'Pending';
+      document.getElementById('docOathPrivacy').value = req.oath_data_privacy_status || 'Pending';
+      document.getElementById('docConfidential').value = req.confidentiality_status || 'Pending';
+      document.getElementById('docSwornRelatives').value = req.sworn_statement_relatives_status || 'Pending';
+      document.getElementById('docNbi').value = req.nbi_clearance_status || 'Pending';
+      document.getElementById('docPolice').value = req.police_clearance_status || 'Pending';
+      document.getElementById('docSchool').value = req.school_credentials_status || 'Pending';
+      document.getElementById('docMedical').value = req.medical_certificate_status || 'Pending';
+      document.getElementById('docContract').value = req.contract_status || 'Pending';
+      document.getElementById('docOath').value = req.oath_status || 'Pending';
+      
+      // Financial fields removed
+      document.getElementById('remarks').value = req.remarks || '';
+
+      document.getElementById('requirementModal').classList.add('show');
+    };
+
+    window.viewRequirement = function(id) {
+      editRequirement(id);
+    };
+
+    window.saveRequirement = async function(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('requirementId').value;
+      const personId = document.getElementById('reqPerson').value;
+      
+      if (!personId) {
+        alert('Please select a person');
+        return;
+      }
+
+      const data = {
+        person_id: parseInt(personId),
+        record_number: document.getElementById('recordNumber').value || null,
+        tax_exemption_name: document.getElementById('taxName').value || null,
+        tax_exemption_tin: document.getElementById('taxTIN').value || null,
+        tax_exemption_notarized: document.getElementById('taxNotarized').value || null,
+        tax_exemption_contact: document.getElementById('taxContact').value || null,
+        
+        pds_status: document.getElementById('docPds').value,
+        oath_data_privacy_status: document.getElementById('docOathPrivacy').value,
+        confidentiality_status: document.getElementById('docConfidential').value,
+        sworn_statement_relatives_status: document.getElementById('docSwornRelatives').value,
+        nbi_clearance_status: document.getElementById('docNbi').value,
+        police_clearance_status: document.getElementById('docPolice').value,
+        school_credentials_status: document.getElementById('docSchool').value,
+        medical_certificate_status: document.getElementById('docMedical').value,
+        contract_status: document.getElementById('docContract').value,
+        oath_status: document.getElementById('docOath').value,
+        
+        // Financial fields removed for security
+        remarks: document.getElementById('remarks').value || null
+      };
+
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        
+        let result;
+        if (id) {
+          result = await supabase.from('person_requirements').update(data).eq('id', parseInt(id));
+        } else {
+          result = await supabase.from('person_requirements').insert(data);
+        }
+
+        if (result.error) throw result.error;
+        
+        alert(id ? 'Requirements updated!' : 'Requirements added!');
+        closeModal('requirementModal');
+        await loadRequirements();
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    };
+
+    window.exportRequirementsCSV = function() {
+      if (filteredRequirements.length === 0) {
+        alert('No records to export');
+        return;
+      }
+
+      const headers = ['Record No', 'Name', 'TIN', 'PDS', 'Oath Privacy', 'Confidential', 'Sworn Relatives', 'NBI', 'Police', 'School', 'Medical', 'Contract', 'Oath'];
+      
+      const rows = filteredRequirements.map(req => [
+        req.record_number || '',
+        getFullName(req.person),
+        req.person?.contract_reference?.tin_number || '',
+        req.pds_status,
+        req.oath_data_privacy_status,
+        req.confidentiality_status,
+        req.sworn_statement_relatives_status,
+        req.nbi_clearance_status,
+        req.police_clearance_status,
+        req.school_credentials_status,
+        req.medical_certificate_status,
+        req.contract_status,
+        req.oath_status
+        // Payment/Balance removed
+      ]);
+
+      const csv = [headers.join(','), ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `requirements_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id)?.classList.remove('show');
+    };
+  </script>
+</body>
+</html>

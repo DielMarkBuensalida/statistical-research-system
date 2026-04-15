@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personnel Requirements Tracking Dashboard">
+  <meta name="theme-color" content="#1e40af">
+  <title>Personnel Requirements Dashboard - Research Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Personnel Dashboard Specific Styles */
+    :root {
+      --success-green: #10b981;
+      --warning-yellow: #f59e0b;
+      --danger-red: #ef4444;
+      --info-blue: #3b82f6;
+      --purple: #8b5cf6;
+      --primary-light: #60a5fa;
+    }
+
+    .dashboard-container { margin-top: 24px; }
+    
+    /* Enhanced Stats Cards */
+    .stats-section { margin-bottom: 24px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: var(--transition);
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .stat-card.active { border-color: var(--primary-color); background: rgba(30, 64, 175, 0.03); }
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .stat-icon.total { background: rgba(30, 64, 175, 0.1); color: var(--primary-color); }
+    .stat-icon.complete { background: rgba(16, 185, 129, 0.1); color: var(--success-green); }
+    .stat-icon.pending { background: rgba(245, 158, 11, 0.1); color: var(--warning-yellow); }
+    .stat-icon.expired { background: rgba(239, 68, 68, 0.1); color: var(--danger-red); }
+    .stat-icon.missing { background: rgba(100, 116, 139, 0.1); color: var(--text-muted); }
+    .stat-icon.rating { background: rgba(139, 92, 246, 0.1); color: var(--purple); }
+    .stat-content h3 { font-size: 28px; font-weight: 700; margin: 0; color: var(--text-dark); }
+    .stat-content p { font-size: 13px; color: var(--text-muted); margin: 4px 0 0 0; display: flex; align-items: center; gap: 6px; }
+    .stat-content p .emoji { font-size: 14px; }
+
+    /* Rating Distribution Cards */
+    .rating-dist-section {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .rating-dist-section h3 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rating-dist-section h3 i { color: var(--primary-color); }
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .rating-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-light);
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+    }
+    .rating-item:hover { transform: scale(1.02); }
+    .rating-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rating-badge.outstanding { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+    .rating-badge.very-satisfactory { background: rgba(16, 185, 129, 0.15); color: var(--success-green); }
+    .rating-badge.satisfactory { background: rgba(59, 130, 246, 0.15); color: var(--info-blue); }
+    .rating-badge.unsatisfactory { background: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); }
+    .rating-badge.poor { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+    .rating-badge.not-rated { background: rgba(100, 116, 139, 0.15); color: var(--text-muted); }
+    .rating-count { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+
+    /* Unit Progress Section */
+    .unit-progress-section {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .unit-progress-section h3 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .unit-progress-section h3 i { color: var(--primary-color); }
+    .unit-progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .unit-progress-card {
+      padding: 16px;
+      background: var(--bg-light);
+      border-radius: var(--radius-md);
+    }
+    .unit-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .unit-name {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+    .unit-percent {
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 16px;
+    }
+    .unit-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar-mini {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-fill-mini {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.5s ease;
+    }
+    .progress-fill-mini.complete { background: linear-gradient(90deg, var(--success-green), #34d399); }
+    .progress-fill-mini.partial { background: linear-gradient(90deg, var(--warning-yellow), #fbbf24); }
+    .progress-fill-mini.low { background: linear-gradient(90deg, var(--danger-red), #f87171); }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .filter-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-title i { color: var(--primary-color); }
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .filter-group {
+      flex: 1;
+      min-width: 150px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    /* Table Styles */
+    .table-container {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(to right, var(--bg-light), white);
+    }
+    .table-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-header h2 i { color: var(--primary-color); }
+    .record-count { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+    .table-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead { background: var(--primary-color); color: var(--bg-white); }
+    .data-table th {
+      padding: 12px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .data-table th:hover { background: var(--primary-dark); }
+    .data-table th:last-child { border-right: none; }
+    .data-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .data-table tbody tr:hover { background: rgba(30, 64, 175, 0.04); }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table td {
+      padding: 12px 10px;
+      font-size: 13px;
+      color: var(--text-dark);
+      vertical-align: middle;
+      border-right: 1px solid var(--border-color);
+    }
+    .data-table td:last-child { border-right: none; }
+
+    /* Cell Styles */
+    .name-cell {
+      font-weight: 600;
+      color: var(--primary-color);
+      cursor: pointer;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .name-cell:hover { text-decoration: underline; }
+    .unit-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-indicator.complete { background: rgba(16, 185, 129, 0.1); color: var(--success-green); }
+    .status-indicator.pending { background: rgba(245, 158, 11, 0.1); color: var(--warning-yellow); }
+    .status-indicator.missing { background: rgba(239, 68, 68, 0.1); color: var(--danger-red); }
+    
+    .score-display { display: flex; align-items: center; gap: 8px; }
+    .score-value { font-weight: 600; color: var(--text-dark); }
+    .score-rating {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .score-rating.outstanding { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+    .score-rating.very-satisfactory { background: rgba(16, 185, 129, 0.15); color: var(--success-green); }
+    .score-rating.satisfactory { background: rgba(59, 130, 246, 0.15); color: var(--info-blue); }
+    .score-rating.unsatisfactory { background: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); }
+    .score-rating.poor { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+
+    .contract-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .contract-badge.active { background: rgba(16, 185, 129, 0.1); color: var(--success-green); }
+    .contract-badge.missing { background: rgba(239, 68, 68, 0.1); color: var(--danger-red); }
+
+    .payment-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .payment-badge.paid { background: rgba(16, 185, 129, 0.1); color: var(--success-green); }
+    .payment-badge.partial { background: rgba(245, 158, 11, 0.1); color: var(--warning-yellow); }
+    .payment-badge.pending { background: rgba(100, 116, 139, 0.1); color: var(--text-muted); }
+    .payment-badge.overdue { background: rgba(239, 68, 68, 0.1); color: var(--danger-red); }
+
+    .completion-cell { min-width: 100px; }
+    .mini-progress { height: 6px; background: var(--bg-light); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+    .mini-progress-fill { height: 100%; border-radius: 3px; }
+
+    .remarks-cell {
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal Enhancements */
+    .detail-modal .modal-content { max-width: 950px; }
+    .modal-body { max-height: 75vh; overflow-y: auto; }
+    
+    .detail-section {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .detail-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .detail-section h4 {
+      color: var(--primary-color);
+      margin: 0 0 16px 0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-section h4 i { width: 20px; }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .detail-item.full-width { grid-column: span 2; }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+    .detail-value {
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+    .detail-value.rating-outstanding { color: var(--purple); font-weight: 600; }
+    .detail-value.rating-very-satisfactory { color: var(--success-green); font-weight: 600; }
+    .detail-value.rating-satisfactory { color: var(--info-blue); font-weight: 600; }
+    .detail-value.rating-unsatisfactory { color: var(--warning-yellow); font-weight: 600; }
+    .detail-value.rating-poor { color: var(--danger-red); font-weight: 600; }
+    .detail-value.status-missing { color: var(--danger-red); font-weight: 500; }
+
+    /* Document Checklist */
+    .doc-checklist {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .doc-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-light);
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+    }
+    .doc-check-item:hover { background: #e2e8f0; }
+    .doc-check-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .doc-check-icon.submitted { background: rgba(16, 185, 129, 0.15); color: var(--success-green); }
+    .doc-check-icon.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); }
+    .doc-check-icon.missing { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+    .doc-check-icon.verification { background: rgba(30, 64, 175, 0.15); color: var(--primary-color); }
+    .doc-check-text { flex: 1; min-width: 0; }
+    .doc-check-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-check-status {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Behavioral Assessment Display */
+    .behavioral-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .behavioral-stat {
+      text-align: center;
+      padding: 16px;
+      background: var(--bg-light);
+      border-radius: var(--radius-md);
+    }
+    .behavioral-stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+    .behavioral-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+    
+    .indicator-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .indicator-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--bg-light);
+      border-radius: var(--radius-sm);
+    }
+    .indicator-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+    .indicator-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .indicator-score-value {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .indicator-score-value.high { background: rgba(16, 185, 129, 0.15); color: var(--success-green); }
+    .indicator-score-value.medium { background: rgba(59, 130, 246, 0.15); color: var(--info-blue); }
+    .indicator-score-value.low { background: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); }
+    .indicator-score-value.poor { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+
+    /* PDS Section */
+    .pds-section {
+      background: var(--bg-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .pds-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pds-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pds-badge.uploaded { background: rgba(16, 185, 129, 0.15); color: var(--success-green); }
+    .pds-badge.missing { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+    .pds-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); }
+    .pds-filename {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pds-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Action Buttons */
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--bg-light);
+      color: var(--text-dark);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Empty & Loading States */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+    }
+    .empty-state-icon {
+      font-size: 64px;
+      color: var(--border-color);
+      margin-bottom: 20px;
+    }
+    .empty-state h3 {
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+    .empty-state p {
+      color: var(--text-muted);
+    }
+    .loading-state {
+      text-align: center;
+      padding: 60px 24px;
+    }
+    .loading-spinner {
+      font-size: 40px;
+      color: var(--primary-color);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal Styles for Add Personnel - FIXED */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: white;
+      border-radius: 12px;
+      max-height: 90vh;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal.show .modal-content {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #1e293b;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #6b7280;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .modal-body {
+      padding: 24px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #374151;
+      font-size: 14px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    .error-message {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid #dc2626;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .table-container { overflow-x: auto; }
+      .data-table { min-width: 1400px; }
+      .doc-checklist { grid-template-columns: 1fr; }
+      .behavioral-summary { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .filter-row { flex-direction: column; }
+      .filter-group { width: 100%; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-item.full-width { grid-column: span 1; }
+      .indicator-grid { grid-template-columns: 1fr; }
+      .rating-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .table-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <i class="fas fa-users-cog"></i>
+        <span>Personnel Requirements Dashboard</span>
+      </div>
+      <div class="navbar-user">
+        <span id="userEmail" class="user-email"></span>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm" title="Main Dashboard">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="persons.html" class="btn btn-secondary btn-sm" title="Personnel Registration">
+          <i class="fas fa-users"></i> Personnel
+        </a>
+        <a href="requirements.html" class="btn btn-secondary btn-sm" title="Requirements">
+          <i class="fas fa-clipboard-check"></i> Requirements
+        </a>
+        <a href="admin.html" class="btn btn-primary btn-sm" id="adminLink" style="display:none;">
+          <i class="fas fa-crown"></i> Admin
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="logout()" title="Sign out">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-users-cog"></i> Personnel Requirements Tracking</h1>
+        <p class="text-muted">Track document compliance and behavioral assessment for all personnel by unit</p>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-secondary" onclick="exportToCSV()">
+          <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+
+        <button class="btn btn-primary" onclick="showAddPersonnelModal()">
+          <i class="fas fa-user-plus"></i> Add Personnel
+        </button>
+      </div>
+    </div>
+
+    <!-- Add Personnel Modal -->
+    <div id="addPersonnelModal" class="modal">
+      <div class="modal-overlay" onclick="closeAddPersonnelModal()"></div>
+      <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+          <h2><i class="fas fa-user-plus"></i> Add New Personnel</h2>
+          <button class="modal-close" onclick="closeAddPersonnelModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="addPersonnelForm">
+            <div class="form-group">
+              <label for="newSurname">Surname <span style="color: red;">*</span></label>
+              <input type="text" id="newSurname" required>
+            </div>
+            <div class="form-group">
+              <label for="newFirstName">First Name <span style="color: red;">*</span></label>
+              <input type="text" id="newFirstName" required>
+            </div>
+            <div class="form-group">
+              <label for="newMiddleName">Middle Name</label>
+              <input type="text" id="newMiddleName">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="newSex">Sex <span style="color: red;">*</span></label>
+                <select id="newSex" required>
+                  <option value="">Select Sex</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="newCivilStatus">Civil Status <span style="color: red;">*</span></label>
+                <select id="newCivilStatus" required>
+                  <option value="">Select Status</option>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Divorced">Divorced</option>
+                  <option value="Widowed">Widowed</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="newDateOfBirth">Date of Birth</label>
+                <input type="date" id="newDateOfBirth">
+              </div>
+              <div class="form-group">
+                <label for="newHeight">Height</label>
+                <input type="text" id="newHeight" placeholder="e.g., 5'10"">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="newPlaceOfBirth">Place of Birth</label>
+              <input type="text" id="newPlaceOfBirth">
+            </div>
+            <div class="form-group">
+              <label for="newUnit">Unit</label>
+              <select id="newUnit">
+                <option value="">Select Unit</option>
+                <option value="BRAP">BRAP</option>
+                <option value="CBMS">CBMS</option>
+                <option value="PHILSYS OFFICE-BASED PERSONNEL">PHILSYS OFFICE-BASED PERSONNEL</option>
+                <option value="QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY">QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY</option>
+                <option value="SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS">SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS</option>
+              </select>
+            </div>
+            <div id="addPersonnelError" class="error-message" style="display: none;"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeAddPersonnelModal()">Cancel</button>
+          <button type="submit" form="addPersonnelForm" class="btn btn-primary">Add Personnel</button>
+        </div>
+      </div>
+    </div>
+
+      </div>
+    </div>
+
+    <!-- Enhanced Statistics Cards -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card active" onclick="filterByStatus('all')" id="cardAll">
+          <div class="stat-icon total"><i class="fas fa-users"></i></div>
+          <div class="stat-content">
+            <h3 id="totalPersonnel">0</h3>
+            <p>Total Personnel</p>
+          </div>
+        </div>
+        <div class="stat-card" onclick="filterByStatus('complete')" id="cardComplete">
+          <div class="stat-icon complete"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-content">
+            <h3 id="completeCount">0</h3>
+            <p>Complete <span class="emoji">🟢</span></p>
+          </div>
+        </div>
+        <div class="stat-card" onclick="filterByStatus('pending')" id="cardPending">
+          <div class="stat-icon pending"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content">
+            <h3 id="pendingCount">0</h3>
+            <p>Pending <span class="emoji">🟡</span></p>
+          </div>
+        </div>
+        <div class="stat-card" onclick="filterByStatus('expired')" id="cardExpired">
+          <div class="stat-icon expired"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="stat-content">
+            <h3 id="expiredCount">0</h3>
+            <p>Expired Docs <span class="emoji">🔴</span></p>
+          </div>
+        </div>
+        <div class="stat-card" onclick="filterByStatus('missing')" id="cardMissing">
+          <div class="stat-icon missing"><i class="fas fa-file-excel"></i></div>
+          <div class="stat-content">
+            <h3 id="missingCount">0</h3>
+            <p>Missing Docs <span class="emoji">⚪</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Behavioral Rating Distribution -->
+    <div class="rating-dist-section">
+      <h3><i class="fas fa-chart-bar"></i> Behavioral Rating Distribution</h3>
+      <div class="rating-grid" id="ratingDistribution">
+        <div class="rating-item">
+          <span class="rating-badge outstanding">Outstanding</span>
+          <span class="rating-count" id="ratingOutstanding">0</span>
+        </div>
+        <div class="rating-item">
+          <span class="rating-badge very-satisfactory">Very Satisfactory</span>
+          <span class="rating-count" id="ratingVerySatisfactory">0</span>
+        </div>
+        <div class="rating-item">
+          <span class="rating-badge satisfactory">Satisfactory</span>
+          <span class="rating-count" id="ratingSatisfactory">0</span>
+        </div>
+        <div class="rating-item">
+          <span class="rating-badge unsatisfactory">Unsatisfactory</span>
+          <span class="rating-count" id="ratingUnsatisfactory">0</span>
+        </div>
+        <div class="rating-item">
+          <span class="rating-badge poor">Poor</span>
+          <span class="rating-count" id="ratingPoor">0</span>
+        </div>
+        <div class="rating-item">
+          <span class="rating-badge not-rated">Not Rated</span>
+          <span class="rating-count" id="ratingNotRated">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unit Progress -->
+    <div class="unit-progress-section">
+      <h3><i class="fas fa-chart-pie"></i> Completion Progress by Unit</h3>
+      <div class="unit-progress-grid" id="unitProgressList">
+        <p style="color: var(--text-muted); grid-column: span full;">Loading unit progress...</p>
+      </div>
+    </div>
+
+    <!-- Enhanced Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-title">
+        <i class="fas fa-filter"></i> Filter Personnel
+      </div>
+      <div class="filter-row">
+        <div class="filter-group" style="flex: 2;">
+          <label>Search</label>
+          <input type="text" id="searchInput" placeholder="Search by name, TIN, or record number..." oninput="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label>Unit</label>
+          <select id="filterUnit" onchange="applyFilters()">
+            <option value="">All Units</option>
+            <option value="BRAP">BRAP</option>
+            <option value="OTHER OFFICE-BASED COSW'S">OTHER OFFICE-BASED COSW'S</option>
+            <option value="CBMS">CBMS</option>
+            <option value="PHILSYS OFFICE-BASED PERSONNEL">PHILSYS OFFICE-BASED PERSONNEL</option>
+            <option value="QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY">QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY</option>
+            <option value="SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS">SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS</option>
+            <option value="QUARTERLY FISHERIES">QUARTERLY FISHERIES</option>
+            <option value="JANUARY 2026 LFS AND 2025 FIES SECOND VISIT">JANUARY 2026 LFS AND 2025 FIES SECOND VISIT</option>
+            <option value="COMMODITY FLOW SURVEY">COMMODITY FLOW SURVEY</option>
+            <option value="JANUARY 2026 CONSUMER EXPECTATION SURVEY">JANUARY 2026 CONSUMER EXPECTATION SURVEY</option>
+            <option value="FEBRUARY 2026 LFS">FEBRUARY 2026 LFS</option>
+            <option value="RETAIL PRICE SURVEY">RETAIL PRICE SURVEY</option>
+            <option value="2025 ULAFO AND INLAND FISHING">2025 ULAFO AND INLAND FISHING</option>
+            <option value="2025 FIES VISIT 2 – DATA PROCESSING">2025 FIES VISIT 2 – DATA PROCESSING</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Payment Status</label>
+          <select id="filterPayment" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Pending">Pending</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Expiration</label>
+          <select id="filterExpiration" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="valid">Valid (No Expiration)</option>
+            <option value="expiring">Expiring Soon (30 days)</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Behavioral Rating</label>
+          <select id="filterRating" onchange="applyFilters()">
+            <option value="">All Ratings</option>
+            <option value="Outstanding">Outstanding</option>
+            <option value="Very Satisfactory">Very Satisfactory</option>
+            <option value="Satisfactory">Satisfactory</option>
+            <option value="Unsatisfactory">Unsatisfactory</option>
+            <option value="Poor">Poor</option>
+            <option value="not_rated">Not Rated</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Requirements Status</label>
+          <select id="filterRequirements" onchange="applyFilters()">
+            <option value="">All Status</option>
+            <option value="complete">Complete</option>
+            <option value="pending">Pending</option>
+            <option value="missing">Missing</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Contract Status</label>
+          <select id="filterContract" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="active">Active</option>
+            <option value="none">No Contract</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-secondary btn-sm" onclick="clearFilters()">
+            <i class="fas fa-times"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personnel Table -->
+    <div class="table-container">
+      <div class="table-header">
+        <h2><i class="fas fa-table"></i> Personnel Records</h2>
+        <div class="table-actions">
+          <span class="record-count" id="recordCount">0 records</span>
+        </div>
+      </div>
+      
+<div id="loadingState" class="loading-state" style="display:none;">
+        <div class="loading-spinner"><i class="fas fa-spinner"></i></div>
+        <p style="margin-top: 16px; color: var(--text-muted);">Loading personnel records...</p>
+      </div>
+      
+      <table class="data-table" id="personnelTable" style="display: none;">
+        <thead>
+          <tr>
+            <th onclick="sortTable('name')">Name <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable('unit')">Unit <i class="fas fa-sort"></i></th>
+            <th>TIN</th>
+            <th>Contract Status</th>
+            <th onclick="sortTable('rating')">Behavioral Score <i class="fas fa-sort"></i></th>
+            <th>Verbal Rating</th>
+            <th>Requirements Status</th>
+            <th onclick="sortTable('payment')">Payment <i class="fas fa-sort"></i></th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="personnelTableBody"></tbody>
+      </table>
+      
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-state-icon"><i class="fas fa-user-slash"></i></div>
+        <h3>No Personnel Records Found</h3>
+        <p>There are no personnel records to display. Click "Add Personnel" to create one.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Personnel Detail Modal -->
+  <div id="detailModal" class="modal detail-modal">
+    <div class="modal-overlay" onclick="closeModal('detailModal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-user"></i> Personnel Details</h2>
+        <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('detailModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="editCurrentPersonnel()">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* INLINE FILTERING - WORKS ON file:// - NO MODULE DEPENDENCY */
+document.addEventListener('DOMContentLoaded', function() {
+  // Demo data (works offline)
+  const demoPersonnel = [
+    {id:1, surname:'DOE', first_name:'John', unit:'BRAP', completion:100, status:'complete', payment:'Paid'},
+    {id:2, surname:'SMITH', first_name:'Jane', unit:'CBMS', completion:75, status:'pending', payment:'Partial'},
+    {id:3, surname:'JOHNSON', first_name:'Bob', unit:'PHILSYS', completion:0, status:'missing', payment:'Pending'},
+    {id:4, surname:'WILLIAMS', first_name:'Alice', unit:'BRAP', completion:100, status:'complete', payment:'Paid'},
+    {id:5, surname:'BROWN', first_name:'Charlie', unit:'CBMS', completion:25, status:'missing', payment:'Overdue'}
+  ];
+  
+  let allPersonnel = demoPersonnel;
+  let filteredPersonnel = [...demoPersonnel];
+  let currentStatusFilter = 'all';
+
+  // Global functions (FIXES ReferenceError)
+  window.filterByStatus = function(status) {
+    currentStatusFilter = status;
+    document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('card' + status.charAt(0).toUpperCase() + status.slice(1))?.classList.add('active');
+    applyFilters();
+  };
+
+  window.applyFilters = function() {
+    let temp = [...allPersonnel];
+    const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+    if (search) temp = temp.filter(p => 
+      (p.surname + ' ' + p.first_name).toLowerCase().includes(search) ||
+      p.unit.toLowerCase().includes(search)
+    );
+
+    // Status filter
+    if (currentStatusFilter !== 'all') {
+      temp = temp.filter(p => currentStatusFilter === p.status);
+    }
+
+    // Unit filter
+    const unit = document.getElementById('filterUnit')?.value;
+    if (unit) temp = temp.filter(p => p.unit === unit);
+
+    filteredPersonnel = temp;
+    renderTable();
+    updateStats();
+    document.getElementById('recordCount').textContent = filteredPersonnel.length + ' records';
+  };
+
+  function updateStats() {
+    const total = filteredPersonnel.length;
+    const complete = filteredPersonnel.filter(p => p.status === 'complete').length;
+    const pending = filteredPersonnel.filter(p => p.status === 'pending').length;
+    const expired = filteredPersonnel.filter(p => p.status === 'expired').length;
+    const missing = filteredPersonnel.filter(p => p.status === 'missing').length;
+
+    document.getElementById('totalPersonnel').textContent = total;
+    document.getElementById('completeCount').textContent = complete;
+    document.getElementById('pendingCount').textContent = pending;
+    document.getElementById('expiredCount').textContent = expired;
+    document.getElementById('missingCount').textContent = missing;
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('personnelTableBody');
+    if (filteredPersonnel.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#6b7280;">No personnel matching filters</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = filteredPersonnel.map(p => `
+      <tr style="cursor:pointer;" ondblclick="alert('View ${p.surname}, ${p.first_name}')">
+        <td>${p.surname}, ${p.first_name}</td>
+        <td><span class="unit-badge">${p.unit}</span></td>
+        <td>-</td>
+        <td><span class="status-indicator ${p.status}">${p.status.toUpperCase()}</span></td>
+        <td>${p.completion}%</td>
+        <td>N/A</td>
+        <td><span class="status-indicator pending">Pending</span></td>
+        <td><span class="payment-badge ${p.payment.toLowerCase()}">${p.payment}</span></td>
+        <td>-</td>
+      </tr>
+    `).join('');
+  }
+
+  window.clearFilters = function() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterUnit').value = '';
+    // Clear other filters...
+    window.filterByStatus('all');
+  };
+
+  // Init
+  updateStats();
+  renderTable();
+  window.filterByStatus('all'); // Set initial active state
+  
+  console.log('✅ Personnel Dashboard Filtering LOADED - Click stat cards!');
+});
+</script>
+
+<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/supabase-config.js"></script>
+<script type="module" src="js/personnel-dashboard.js"></script>
+</body>
+</html>
+

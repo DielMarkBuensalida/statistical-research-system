@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Person Records View - Personnel Registration">
+  <meta name="theme-color" content="#1e40af">
+  <title>Personnel Registration - Research Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Person Records View Styles */
+    .persons-container {
+      margin-top: 24px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Table Container */
+    .table-container {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* Table Header */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-light);
+    }
+
+    .table-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-header h2 i {
+      color: var(--primary-color);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Search Box */
+    .table-search {
+      position: relative;
+    }
+
+    .table-search i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .table-search input {
+      padding: 10px 14px 10px 40px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      width: 280px;
+      transition: var(--transition);
+    }
+
+    .table-search input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    /* Data Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table thead {
+      background: var(--primary-color);
+      color: var(--bg-white);
+    }
+
+    .data-table th {
+      padding: 12px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .data-table th:last-child {
+      border-right: none;
+    }
+
+    .data-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .data-table tbody tr:hover {
+      background: rgba(30, 64, 175, 0.04);
+    }
+
+    .data-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .data-table td {
+      padding: 12px 10px;
+      font-size: 13px;
+      color: var(--text-dark);
+      vertical-align: middle;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .data-table td:last-child {
+      border-right: none;
+    }
+
+    /* Column Specific Styles */
+    .data-table .col-fullname {
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .data-table .col-contract {
+      font-size: 12px;
+    }
+
+    .data-table .col-actions {
+      white-space: nowrap;
+    }
+
+    .btn-icon {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-view {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+    }
+
+    .btn-view:hover {
+      background: var(--primary-color);
+      color: var(--bg-white);
+    }
+
+    .btn-edit {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+
+    .btn-edit:hover {
+      background: var(--success-color);
+      color: var(--bg-white);
+    }
+
+    /* Table Footer */
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--bg-light);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .table-info {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .table-pagination {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pagination-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Empty State */
+    .empty-table {
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .empty-table-icon {
+      font-size: 64px;
+      color: var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .empty-table h3 {
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .empty-table p {
+      color: var(--text-muted);
+    }
+
+    /* Loading State */
+    .loading-state {
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .loading-spinner {
+      font-size: 40px;
+      color: var(--primary-color);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .table-container {
+        overflow-x: auto;
+      }
+
+      .data-table {
+        min-width: 1400px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .filter-row {
+        flex-direction: column;
+      }
+
+      .filter-group {
+        width: 100%;
+      }
+
+      .filter-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .table-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .table-search input {
+        width: 100%;
+      }
+
+      .table-footer {
+        flex-direction: column;
+        gap: 16px;
+      }
+    }
+
+    /* Stats Cards */
+    .persons-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .persons-stat-card {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .persons-stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .persons-stat-icon.blue {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+    }
+
+    .persons-stat-icon.green {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+
+    .persons-stat-icon.orange {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning-color);
+    }
+
+    .persons-stat-icon.purple {
+      background: rgba(139, 92, 246, 0.1);
+      color: #8b5cf6;
+    }
+
+    .persons-stat-content h4 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-dark);
+    }
+
+    .persons-stat-content p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Badge styles */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-male {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+    }
+
+    .badge-female {
+      background: rgba(236, 72, 153, 0.1);
+      color: #ec4899;
+    }
+
+    .badge-single {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+
+    .badge-married {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning-color);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <i class="fas fa-users"></i>
+        <span>Personnel Registration</span>
+      </div>
+      <div class="navbar-user">
+        <span id="userEmail" class="user-email"></span>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm" title="Main Dashboard">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="admin.html" class="btn btn-primary btn-sm" id="adminLink" style="display:none;" title="Go to Admin Dashboard">
+          <i class="fas fa-crown"></i> Admin
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="logout()" title="Sign out">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-user-plus"></i> Personnel Registration</h1>
+        <p class="text-muted">Register and manage personnel with contract references</p>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-secondary" onclick="exportToCSV()">
+          <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+        <button class="btn btn-primary" onclick="showAddPersonModal()">
+          <i class="fas fa-user-plus"></i> Add Personnel
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="persons-stats">
+      <div class="persons-stat-card">
+        <div class="persons-stat-icon blue">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="persons-stat-content">
+          <h4 id="totalPersons">0</h4>
+          <p>Total Personnel</p>
+        </div>
+      </div>
+      <div class="persons-stat-card">
+        <div class="persons-stat-icon green">
+          <i class="fas fa-file-contract"></i>
+        </div>
+        <div class="persons-stat-content">
+          <h4 id="withContracts">0</h4>
+          <p>With Contract</p>
+        </div>
+      </div>
+      <div class="persons-stat-card">
+        <div class="persons-stat-icon orange">
+          <i class="fas fa-venus-mars"></i>
+        </div>
+        <div class="persons-stat-content">
+          <h4 id="maleCount">0</h4>
+          <p>Male</p>
+        </div>
+      </div>
+      <div class="persons-stat-card">
+        <div class="persons-stat-icon purple">
+          <i class="fas fa-ring"></i>
+        </div>
+        <div class="persons-stat-content">
+          <h4 id="marriedCount">0</h4>
+          <p>Married</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group" style="flex: 2;">
+          <label>Search</label>
+          <div class="table-search" style="width: 100%;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, address, position..." oninput="handleSearch()">
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Sex</label>
+          <select id="filterSex" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Civil Status</label>
+          <select id="filterCivilStatus" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Divorced">Divorced</option>
+            <option value="Widowed">Widowed</option>
+            <option value="Separated">Separated</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Contract</label>
+          <select id="filterContract" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="with">With Contract</option>
+            <option value="without">Without Contract</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-secondary btn-sm" onclick="clearFilters()">
+            <i class="fas fa-times"></i> Clear
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="loadPersons()">
+            <i class="fas fa-redo"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persons Table Container -->
+    <div class="persons-container">
+      <div class="table-container">
+        <!-- Table Header -->
+        <div class="table-header">
+          <h2><i class="fas fa-table"></i> Personnel Records</h2>
+          <div class="table-info">
+            <span id="recordCount">0</span> records found
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+          <div class="loading-spinner">
+            <i class="fas fa-spinner"></i>
+          </div>
+          <p style="margin-top: 16px; color: var(--text-muted);">Loading personnel records...</p>
+        </div>
+
+        <!-- Data Table -->
+        <table class="data-table" id="personsTable" style="display: none;">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Sex</th>
+              <th>Civil Status</th>
+              <th>Date of Birth</th>
+              <th>Height</th>
+              <th>Contract Ref No.</th>
+              <th>Position</th>
+              <th>Project</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="personsTableBody">
+            <!-- Person rows will be inserted here -->
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-table" style="display: none;">
+          <div class="empty-table-icon">
+            <i class="fas fa-user-slash"></i>
+          </div>
+          <h3>No Personnel Records Found</h3>
+          <p>There are no personnel records to display. Click "Add Personnel" to create one.</p>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="table-footer" id="tableFooter" style="display: none;">
+          <div class="table-info">
+            Showing <span id="showingFrom">0</span> to <span id="showingTo">0</span> of <span id="totalRecords">0</span> records
+          </div>
+          <div class="table-pagination">
+            <button class="pagination-btn" id="prevBtn" onclick="prevPage()" disabled>
+              <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <span style="padding: 0 10px; color: var(--text-muted);" id="pageInfo">Page 1</span>
+            <button class="pagination-btn" id="nextBtn" onclick="nextPage()" disabled>
+              Next <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Person Modal -->
+  <div id="personModal" class="modal">
+    <div class="modal-overlay" onclick="closeModal('personModal')"></div>
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2><i class="fas fa-user-plus"></i> <span id="personModalTitle">Add New Personnel</span></h2>
+        <button class="modal-close" onclick="closeModal('personModal')">&times;</button>
+      </div>
+      <form id="personForm" onsubmit="savePerson(event)">
+        <div class="modal-body">
+          <input type="hidden" id="personId" value="">
+          
+          <!-- Personal Information Section -->
+          <h4 style="color: var(--primary-color); margin: 0 0 16px 0; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">
+            <i class="fas fa-user"></i> Personal Information
+          </h4>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="surname">Surname <span style="color: red;">*</span></label>
+              <div class="input-wrapper">
+                <i class="fas fa-user"></i>
+                <input type="text" id="surname" required placeholder="Enter surname">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="firstName">First Name <span style="color: red;">*</span></label>
+              <div class="input-wrapper">
+                <i class="fas fa-user"></i>
+                <input type="text" id="firstName" required placeholder="Enter first name">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="middleName">Middle Name</label>
+              <div class="input-wrapper">
+                <i class="fas fa-user"></i>
+                <input type="text" id="middleName" placeholder="Enter middle name">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="extensionName">Extension Name</label>
+              <div class="input-wrapper">
+                <i class="fas fa-user-tag"></i>
+                <input type="text" id="extensionName" placeholder="e.g., Jr., Sr., III">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dateOfBirth">Date of Birth</label>
+              <div class="input-wrapper">
+                <input type="date" id="dateOfBirth" onchange="handleDOBChange()">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dobNote">Date Note (if no DOB)</label>
+              <div class="input-wrapper">
+                <i class="fas fa-info-circle"></i>
+                <select id="dobNote" disabled>
+                  <option value="">-- Select if no DOB --</option>
+                  <option value="Unintelligible / Unsure – Paper record exists but date not available.">
+                    Unintelligible / Unsure – Paper record exists but date not available.
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="placeOfBirth">Place of Birth</label>
+              <div class="input-wrapper">
+                <i class="fas fa-map-marker-alt"></i>
+                <input type="text" id="placeOfBirth" placeholder="Enter place of birth">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="sex">Sex <span style="color: red;">*</span></label>
+              <div class="input-wrapper">
+                <i class="fas fa-venus-mars"></i>
+                <select id="sex" required>
+                  <option value="">Select Sex</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="civilStatus">Civil Status <span style="color: red;">*</span></label>
+              <div class="input-wrapper">
+                <i class="fas fa-ring"></i>
+                <select id="civilStatus" required>
+                  <option value="">Select Civil Status</option>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Divorced">Divorced</option>
+                  <option value="Widowed">Widowed</option>
+                  <option value="Separated">Separated</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="height">Height</label>
+              <div class="input-wrapper">
+                <i class="fas fa-ruler-vertical"></i>
+                <input type="text" id="height" placeholder="e.g., 5'10" or 178 cm">
+              </div>
+            </div>
+          </div>
+
+          <!-- Contract Reference Section -->
+          <h4 style="color: var(--primary-color); margin: 24px 0 16px 0; padding-top: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">
+            <i class="fas fa-file-contract"></i> Contract Reference (NCR V South PO)
+          </h4>
+          
+          <div class="form-group">
+            <label for="contractReference">Link Contract Reference</label>
+            <div class="input-wrapper">
+              <i class="fas fa-link"></i>
+              <select id="contractReference">
+                <option value="">-- Select Contract Reference --</option>
+              </select>
+            </div>
+            <small class="text-muted">Select an existing contract or create a new one</small>
+          </div>
+          
+          <div style="margin-top: 12px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="showAddContractModal()">
+              <i class="fas fa-plus"></i> Add New Contract Reference
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('personModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Personnel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Contract Reference Modal -->
+  <div id="contractModal" class="modal">
+    <div class="modal-overlay" onclick="closeModal('contractModal')"></div>
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2><i class="fas fa-file-contract"></i> <span id="contractModalTitle">Add Contract Reference</span></h2>
+        <button class="modal-close" onclick="closeModal('contractModal')">&times;</button>
+      </div>
+      <form id="contractForm" onsubmit="saveContract(event)">
+        <div class="modal-body">
+          <input type="hidden" id="contractId" value="">
+          
+          <div class="form-group">
+            <label for="referenceNo">Reference No. <span style="color: red;">*</span></label>
+            <div class="input-wrapper">
+              <i class="fas fa-hashtag"></i>
+              <input type="text" id="referenceNo" required placeholder="e.g., NCR-VS-2024-001">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contractProject">Project <span style="color: red;">*</span></label>
+            <div class="input-wrapper">
+              <i class="fas fa-project-diagram"></i>
+              <input type="text" id="contractProject" required placeholder="Project name">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contractName">Name <span style="color: red;">*</span></label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input type="text" id="contractName" required placeholder="Person's name">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contractAddress">Address</label>
+            <div class="input-wrapper">
+              <i class="fas fa-home"></i>
+              <input type="text" id="contractAddress" placeholder="Complete address">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tinNumber">TIN Number</label>
+              <div class="input-wrapper">
+                <i class="fas fa-id-card"></i>
+                <input type="text" id="tinNumber" placeholder="XXX-XXX-XXX-000">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="position">Position</label>
+              <div class="input-wrapper">
+                <i class="fas fa-briefcase"></i>
+                <input type="text" id="position" placeholder="Job position">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rate">Rate</label>
+              <div class="input-wrapper">
+                <input type="number" id="rate" step="0.01" placeholder="0.00">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="duration">Duration of Project</label>
+              <div class="input-wrapper">
+                <i class="fas fa-clock"></i>
+                <input type="text" id="duration" placeholder="e.g., 6 months">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('contractModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Contract
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Person Modal -->
+  <div id="viewPersonModal" class="modal">
+    <div class="modal-overlay" onclick="closeModal('viewPersonModal')"></div>
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2><i class="fas fa-user"></i> Personnel Details</h2>
+        <button class="modal-close" onclick="closeModal('viewPersonModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4 style="color: var(--primary-color); margin: 0 0 16px 0;">Personal Information</h4>
+        
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Full Name</div>
+            <div class="view-field-value" id="viewFullName">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Sex</div>
+            <div class="view-field-value" id="viewSex">-</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Civil Status</div>
+            <div class="view-field-value" id="viewCivilStatus">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Height</div>
+            <div class="view-field-value" id="viewHeight">-</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Date of Birth</div>
+            <div class="view-field-value" id="viewDOB">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Place of Birth</div>
+            <div class="view-field-value" id="viewPOB">-</div>
+          </div>
+        </div>
+
+        <h4 style="color: var(--primary-color); margin: 24px 0 16px 0;">Contract Reference</h4>
+
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Reference No.</div>
+            <div class="view-field-value" id="viewRefNo">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Project</div>
+            <div class="view-field-value" id="viewProject">-</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Position</div>
+            <div class="view-field-value" id="viewPosition">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Rate</div>
+            <div class="view-field-value" id="viewRate">-</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Duration</div>
+            <div class="view-field-value" id="viewContractDuration">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">TIN Number</div>
+            <div class="view-field-value" id="viewTIN">-</div>
+          </div>
+        </div>
+
+        <div class="view-field">
+          <div class="view-field-label">Address</div>
+          <div class="view-field-value" id="viewAddress">-</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('viewPersonModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="editCurrentPerson()">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/supabase-config.js"></script>
+  <script>
+    // State management
+    let persons = [];
+    let contractReferences = [];
+    let filteredPersons = [];
+    let currentPage = 1;
+    const recordsPerPage = 10;
+    let isAdmin = false;
+    let currentPersonId = null;
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initPersonsPage();
+    });
+
+    /**
+     * Initialize the persons page
+     */
+    async function initPersonsPage() {
+      try {
+        // Check if user is admin
+        const { checkIsAdmin } = await import('./js/supabase-config.js');
+        isAdmin = await checkIsAdmin();
+        
+        const adminLink = document.getElementById('adminLink');
+        if (adminLink) {
+          adminLink.style.display = isAdmin ? 'inline-flex' : 'none';
+        }
+
+        // Load contract references first
+        await loadContractReferences();
+        
+        // Load persons data
+        await loadPersons();
+      } catch (error) {
+        console.error('Error initializing persons page:', error);
+      }
+    }
+
+    /**
+     * Load contract references from database
+     */
+    async function loadContractReferences() {
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        
+        const { data, error } = await supabase
+          .from('contract_references')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        contractReferences = data || [];
+        
+        // Populate contract reference dropdowns
+        populateContractDropdowns();
+      } catch (error) {
+        console.error('Error loading contract references:', error);
+      }
+    }
+
+    /**
+     * Populate contract reference dropdowns
+     */
+    function populateContractDropdowns() {
+      const dropdown = document.getElementById('contractReference');
+      if (dropdown) {
+        dropdown.innerHTML = '<option value="">-- Select Contract Reference --</option>' +
+          contractReferences.map(c => 
+            `<option value="${c.id}">${c.reference_no} - ${c.name} (${c.project})</option>`
+          ).join('');
+      }
+    }
+
+    /**
+     * Load persons from database
+     */
+    async function loadPersons() {
+      try {
+        // Show loading state
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('personsTable').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('tableFooter').style.display = 'none';
+
+        const { supabase } = await import('./js/supabase-config.js');
+        
+        const { data, error } = await supabase
+          .from('persons')
+          .select(`
+            *,
+            contract_reference:contract_references(*)
+          `)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        persons = data || [];
+        
+        // Apply initial filters
+        applyFilters();
+        
+        // Update stats
+        updateStats();
+      } catch (error) {
+        console.error('Error loading persons:', error);
+        
+        // Check if table doesn't exist
+        if (error.code === '42P01' || error.message?.includes('relation') || error.message?.includes('does not exist')) {
+          showError('⚠️ Database tables not found. Please go to Supabase SQL Editor and run the SQL commands in research_database.sql file to create the required tables.');
+        } else {
+          showError('Error loading personnel records: ' + error.message);
+        }
+        
+        // Show state
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+      }
+    }
+
+    /**
+     * Update statistics
+     */
+    function updateStats() {
+      // Total persons
+      document.getElementById('totalPersons').textContent = persons.length;
+
+      // With contract
+      const withContract = persons.filter(p => p.contract_reference_id).length;
+      document.getElementById('withContracts').textContent = withContract;
+
+      // Male count
+      const maleCount = persons.filter(p => p.sex === 'Male').length;
+      document.getElementById('maleCount').textContent = maleCount;
+
+      // Married count
+      const marriedCount = persons.filter(p => p.civil_status === 'Married').length;
+      document.getElementById('marriedCount').textContent = marriedCount;
+    }
+
+    /**
+     * Apply filters
+     */
+    function applyFilters() {
+      const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+      const sexFilter = document.getElementById('filterSex').value;
+      const civilStatusFilter = document.getElementById('filterCivilStatus').value;
+      const contractFilter = document.getElementById('filterContract').value;
+
+      filteredPersons = persons.filter(person => {
+        // Search filter
+        if (searchQuery) {
+          const fullName = getFullName(person).toLowerCase();
+          const contract = person.contract_reference;
+          const searchable = [
+            fullName,
+            person.surname || '',
+            person.first_name || '',
+            person.middle_name || '',
+            person.place_of_birth || '',
+            contract?.position || '',
+            contract?.project || '',
+            contract?.reference_no || ''
+          ].join(' ');
+
+          if (!searchable.includes(searchQuery)) {
+            return false;
+          }
+        }
+
+        // Sex filter
+        if (sexFilter && person.sex !== sexFilter) {
+          return false;
+        }
+
+        // Civil status filter
+        if (civilStatusFilter && person.civil_status !== civilStatusFilter) {
+          return false;
+        }
+
+        // Contract filter
+        if (contractFilter === 'with' && !person.contract_reference_id) {
+          return false;
+        }
+        if (contractFilter === 'without' && person.contract_reference_id) {
+          return false;
+        }
+
+        return true;
+      });
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    /**
+     * Handle search
+     */
+    function handleSearch() {
+      applyFilters();
+    }
+
+    /**
+     * Clear filters
+     */
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterSex').value = '';
+      document.getElementById('filterCivilStatus').value = '';
+      document.getElementById('filterContract').value = '';
+      applyFilters();
+    }
+
+    /**
+     * Render the data table
+     */
+    function renderTable() {
+      // Hide loading state
+      document.getElementById('loadingState').style.display = 'none';
+
+      document.getElementById('recordCount').textContent = filteredPersons.length;
+
+      if (filteredPersons.length === 0) {
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('tableFooter').style.display = 'none';
+        return;
+      }
+
+      // Calculate pagination
+      const startIndex = (currentPage - 1) * recordsPerPage;
+      const endIndex = Math.min(startIndex + recordsPerPage, filteredPersons.length);
+      const pageRecords = filteredPersons.slice(startIndex, endIndex);
+
+      // Render table body
+      const tbody = document.getElementById('personsTableBody');
+      tbody.innerHTML = pageRecords.map(person => {
+        const contract = person.contract_reference;
+        return `
+          <tr>
+            <td class="col-fullname">${escapeHtml(getFullName(person))}</td>
+            <td><span class="badge ${person.sex === 'Male' ? 'badge-male' : person.sex === 'Female' ? 'badge-female' : ''}">${escapeHtml(person.sex || '-')}</span></td>
+            <td><span class="badge ${person.civil_status === 'Single' ? 'badge-single' : person.civil_status === 'Married' ? 'badge-married' : ''}">${escapeHtml(person.civil_status || '-')}</span></td>
+            <td>${formatDate(person.date_of_birth) || escapeHtml(person.date_of_birth_note) || '-'}</td>
+            <td>${escapeHtml(person.height || '-')}</td>
+            <td class="col-contract">${escapeHtml(contract?.reference_no || '-')}</td>
+            <td class="col-contract">${escapeHtml(contract?.position || '-')}</td>
+            <td class="col-contract">${escapeHtml(contract?.project || '-')}</td>
+            <td class="col-actions">
+              <button class="btn-icon btn-view" onclick="viewPerson(${person.id})" title="View Details">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn-icon btn-edit" onclick="editPerson(${person.id})" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Show table and footer
+      document.getElementById('personsTable').style.display = 'table';
+      document.getElementById('tableFooter').style.display = 'flex';
+
+      // Update footer info
+      document.getElementById('showingFrom').textContent = filteredPersons.length > 0 ? startIndex + 1 : 0;
+      document.getElementById('showingTo').textContent = endIndex;
+      document.getElementById('totalRecords').textContent = filteredPersons.length;
+
+      // Update pagination
+      const totalPages = Math.ceil(filteredPersons.length / recordsPerPage);
+      document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    }
+
+    /**
+     * Get full name from person data
+     */
+    function getFullName(person) {
+      const parts = [
+        person.first_name || '',
+        person.middle_name || '',
+        person.surname || '',
+        person.extension_name || ''
+      ].filter(part => part.trim() !== '');
+      
+      return parts.join(' ') || '-';
+    }
+
+    /**
+     * Format date for display
+     */
+    function formatDate(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    }
+
+    /**
+     * Previous page
+     */
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+      }
+    }
+
+    /**
+     * Next page
+     */
+    function nextPage() {
+      const totalPages = Math.ceil(filteredPersons.length / recordsPerPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+      }
+    }
+
+    /**
+     * Handle DOB change - enable/disable note dropdown
+     */
+    function handleDOBChange() {
+      const dobInput = document.getElementById('dateOfBirth');
+      const dobNote = document.getElementById('dobNote');
+      if (dobInput.value) {
+        dobNote.disabled = true;
+        dobNote.value = '';
+      } else {
+        dobNote.disabled = false;
+      }
+    }
+
+    /**
+     * Show add person modal
+     */
+    window.showAddPersonModal = async function() {
+      // Reset form
+      document.getElementById('personForm').reset();
+      document.getElementById('personId').value = '';
+      document.getElementById('personModalTitle').textContent = 'Add New Personnel';
+      document.getElementById('dobNote').disabled = true;
+      currentPersonId = null;
+      
+      // Reload contract references
+      await loadContractReferences();
+      
+      // Show modal
+      document.getElementById('personModal').classList.add('show');
+    };
+
+    /**
+     * View person details
+     */
+    window.viewPerson = async function(personId) {
+      const person = persons.find(p => p.id === personId);
+      if (!person) return;
+
+      const contract = person.contract_reference;
+
+      document.getElementById('viewFullName').textContent = getFullName(person);
+      document.getElementById('viewSex').textContent = person.sex || '-';
+      document.getElementById('viewCivilStatus').textContent = person.civil_status || '-';
+      document.getElementById('viewHeight').textContent = person.height || '-';
+      document.getElementById('viewDOB').textContent = formatDate(person.date_of_birth) || person.date_of_birth_note || '-';
+      document.getElementById('viewPOB').textContent = person.place_of_birth || '-';
+
+      document.getElementById('viewRefNo').textContent = contract?.reference_no || '-';
+      document.getElementById('viewProject').textContent = contract?.project || '-';
+      document.getElementById('viewPosition').textContent = contract?.position || '-';
+      document.getElementById('viewRate').textContent = contract?.rate ? '₱' + parseFloat(contract.rate).toLocaleString('en-US', {minimumFractionDigits: 2}) : '-';
+      document.getElementById('viewContractDuration').textContent = contract?.duration_of_project || '-';
+      document.getElementById('viewTIN').textContent = contract?.tin_number || '-';
+      document.getElementById('viewAddress').textContent = contract?.address || '-';
+
+      currentPersonId = personId;
+      document.getElementById('viewPersonModal').classList.add('show');
+    };
+
+    /**
+     * Edit current person
+     */
+    window.editCurrentPerson = function() {
+      if (currentPersonId) {
+        closeModal('viewPersonModal');
+        editPerson(currentPersonId);
+      }
+    };
+
+    /**
+     * Edit person
+     */
+    window.editPerson = async function(personId) {
+      const person = persons.find(p => p.id === personId);
+      if (!person) return;
+
+      // Populate form
+      document.getElementById('personId').value = person.id;
+      document.getElementById('personModalTitle').textContent = 'Edit Personnel';
+      document.getElementById('surname').value = person.surname || '';
+      document.getElementById('firstName').value = person.first_name || '';
+      document.getElementById('middleName').value = person.middle_name || '';
+      document.getElementById('extensionName').value = person.extension_name || '';
+      document.getElementById('dateOfBirth').value = person.date_of_birth || '';
+      document.getElementById('placeOfBirth').value = person.place_of_birth || '';
+      document.getElementById('sex').value = person.sex || '';
+      document.getElementById('civilStatus').value = person.civil_status || '';
+      document.getElementById('height').value = person.height || '';
+      document.getElementById('contractReference').value = person.contract_reference_id || '';
+
+      // Handle DOB note
+      if (person.date_of_birth_note) {
+        document.getElementById('dobNote').disabled = false;
+        document.getElementById('dobNote').value = person.date_of_birth_note;
+      } else if (!person.date_of_birth) {
+        document.getElementById('dobNote').disabled = false;
+      } else {
+        document.getElementById('dobNote').disabled = true;
+      }
+
+      currentPersonId = personId;
+      document.getElementById('personModal').classList.add('show');
+    };
+
+    /**
+     * Save person (create or update)
+     */
+    window.savePerson = async function(event) {
+      event.preventDefault();
+
+      const personId = document.getElementById('personId').value;
+      const surname = document.getElementById('surname').value.trim();
+      const firstName = document.getElementById('firstName').value.trim();
+      const middleName = document.getElementById('middleName').value.trim();
+      const extensionName = document.getElementById('extensionName').value.trim();
+      const dateOfBirth = document.getElementById('dateOfBirth').value;
+      const dateOfBirthNote = document.getElementById('dobNote').value;
+      const placeOfBirth = document.getElementById('placeOfBirth').value.trim();
+      const sex = document.getElementById('sex').value;
+      const civilStatus = document.getElementById('civilStatus').value;
+      const height = document.getElementById('height').value.trim();
+      const contractReferenceId = document.getElementById('contractReference').value;
+
+      // Validate required fields
+      if (!surname || !firstName || !sex || !civilStatus) {
+        showError('Please fill in all required fields');
+        return;
+      }
+
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        
+        const personData = {
+          surname,
+          first_name: firstName,
+          middle_name: middleName || null,
+          extension_name: extensionName || null,
+          date_of_birth: dateOfBirth || null,
+          date_of_birth_note: dateOfBirth ? null : (dateOfBirthNote || null),
+          place_of_birth: placeOfBirth || null,
+          sex,
+          civil_status: civilStatus,
+          height: height || null,
+          contract_reference_id: contractReferenceId ? parseInt(contractReferenceId) : null
+        };
+
+        let result;
+
+        if (personId) {
+          // Update existing person
+          result = await supabase
+            .from('persons')
+            .update(personData)
+            .eq('id', parseInt(personId));
+        } else {
+          // Create new person
+          result = await supabase
+            .from('persons')
+            .insert(personData);
+        }
+
+        if (result.error) throw result.error;
+
+        showSuccess(personId ? 'Personnel updated successfully' : 'Personnel added successfully');
+        closeModal('personModal');
+        
+        // Reload data
+        await loadPersons();
+        await loadContractReferences();
+      } catch (error) {
+        console.error('Error saving person:', error);
+        showError('Error saving personnel: ' + error.message);
+      }
+    };
+
+    /**
+     * Show add contract modal
+     */
+    window.showAddContractModal = function() {
+      document.getElementById('contractForm').reset();
+      document.getElementById('contractId').value = '';
+      document.getElementById('contractModalTitle').textContent = 'Add Contract Reference';
+      document.getElementById('contractModal').classList.add('show');
+    };
+
+    /**
+     * Save contract reference
+     */
+    window.saveContract = async function(event) {
+      event.preventDefault();
+
+      const contractId = document.getElementById('contractId').value;
+      const referenceNo = document.getElementById('referenceNo').value.trim();
+      const project = document.getElementById('contractProject').value.trim();
+      const name = document.getElementById('contractName').value.trim();
+      const address = document.getElementById('contractAddress').value.trim();
+      const tinNumber = document.getElementById('tinNumber').value.trim();
+      const position = document.getElementById('position').value.trim();
+      const rate = document.getElementById('rate').value;
+      const duration = document.getElementById('duration').value.trim();
+
+      if (!referenceNo || !project || !name) {
+        showError('Please fill in all required fields');
+        return;
+      }
+
+      try {
+        const { supabase } = await import('./js/supabase-config.js');
+        
+        const contractData = {
+          reference_no: referenceNo,
+          project,
+          name,
+          address: address || null,
+          tin_number: tinNumber || null,
+          position: position || null,
+          rate: rate ? parseFloat(rate) : null,
+          duration_of_project: duration || null
+        };
+
+        let result;
+
+        if (contractId) {
+          result = await supabase
+            .from('contract_references')
+            .update(contractData)
+            .eq('id', parseInt(contractId));
+        } else {
+          result = await supabase
+            .from('contract_references')
+            .insert(contractData);
+        }
+
+        if (result.error) throw result.error;
+
+        showSuccess(contractId ? 'Contract updated successfully' : 'Contract added successfully');
+        closeModal('contractModal');
+        
+        // Reload contract references
+        await loadContractReferences();
+      } catch (error) {
+        console.error('Error saving contract:', error);
+        showError('Error saving contract: ' + error.message);
+      }
+    };
+
+    /**
+     * Export to CSV
+     */
+    window.exportToCSV = function() {
+      if (filteredPersons.length === 0) {
+        showError('No records to export');
+        return;
+      }
+
+      // Build CSV content
+      const headers = [
+        'Full Name', 'Surname', 'First Name', 'Middle Name', 'Extension',
+        'Date of Birth', 'Place of Birth', 'Sex', 'Civil Status', 'Height',
+        'Contract Ref No', 'Project', 'Position', 'Rate', 'Duration', 'TIN', 'Address'
+      ];
+
+      const rows = filteredPersons.map(person => {
+        const contract = person.contract_reference || {};
+        return [
+          getFullName(person),
+          person.surname || '',
+          person.first_name || '',
+          person.middle_name || '',
+          person.extension_name || '',
+          person.date_of_birth || person.date_of_birth_note || '',
+          person.place_of_birth || '',
+          person.sex || '',
+          person.civil_status || '',
+          person.height || '',
+          contract.reference_no || '',
+          contract.project || '',
+          contract.position || '',
+          contract.rate || '',
+          contract.duration_of_project || '',
+          contract.tin_number || '',
+          contract.address || ''
+        ];
+      });
+
+      const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+
+      // Download file
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `personnel_records_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showSuccess('Records exported successfully');
+    };
+
+    /**
+     * Close modal
+     */
+    window.closeModal = function(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('show');
+      }
+    };
+
+    /**
+     * Show error message
+     */
+    function showError(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-error';
+      alertDiv.innerHTML = `<i class="fas fa-times-circle"></i> ${escapeHtml(message)}`;
+      
+      const container = document.querySelector('.main-container');
+      if (container) {
+        container.insertBefore(alertDiv, container.firstChild);
+        setTimeout(() => alertDiv.remove(), 5000);
+      }
+    }
+
+    /**
+     * Show success message
+     */
+    function showSuccess(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-success';
+      alertDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${escapeHtml(message)}`;
+      
+      const container = document.querySelector('.main-container');
+      if (container) {
+        container.insertBefore(alertDiv, container.firstChild);
+        setTimeout(() => alertDiv.remove(), 5000);
+      }
+    }
+
+    /**
+     * Escape HTML to prevent XSS
+     */
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

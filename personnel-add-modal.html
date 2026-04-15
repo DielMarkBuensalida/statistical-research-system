@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Add Personnel Modal Template</title>
+</head>
+<body>
+  <!-- Add Personnel Modal -->
+  <div id="addPersonnelModal" class="modal">
+    <div class="modal-overlay" onclick="closeAddPersonnelModal()"></div>
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2><i class="fas fa-user-plus"></i> Add New Personnel</h2>
+        <button class="modal-close" onclick="closeAddPersonnelModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addPersonnelForm">
+          <div class="form-group">
+            <label for="newSurname">Surname <span style="color: red;">*</span></label>
+            <input type="text" id="newSurname" required>
+          </div>
+          <div class="form-group">
+            <label for="newFirstName">First Name <span style="color: red;">*</span></label>
+            <input type="text" id="newFirstName" required>
+          </div>
+          <div class="form-group">
+            <label for="newMiddleName">Middle Name</label>
+            <input type="text" id="newMiddleName">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newSex">Sex <span style="color: red;">*</span></label>
+              <select id="newSex" required>
+                <option value="">Select Sex</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newCivilStatus">Civil Status <span style="color: red;">*</span></label>
+              <select id="newCivilStatus" required>
+                <option value="">Select Status</option>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Divorced">Divorced</option>
+                <option value="Widowed">Widowed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newDateOfBirth">Date of Birth</label>
+              <input type="date" id="newDateOfBirth">
+            </div>
+            <div class="form-group">
+              <label for="newHeight">Height</label>
+              <input type="text" id="newHeight" placeholder="e.g., 5'10"">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newPlaceOfBirth">Place of Birth</label>
+            <input type="text" id="newPlaceOfBirth">
+          </div>
+          <div class="form-group">
+            <label for="newUnit">Unit</label>
+            <select id="newUnit">
+              <option value="">Select Unit</option>
+              <option value="BRAP">BRAP</option>
+              <option value="CBMS">CBMS</option>
+              <option value="PHILSYS OFFICE-BASED PERSONNEL">PHILSYS OFFICE-BASED PERSONNEL</option>
+              <option value="QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY">QUARTERLY SURVEY ON THE PHILIPPINES BUSINESS AND INDUSTRY</option>
+              <option value="SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS">SURVEY OF ENERGY CONSUMPTION OF ESTABLISHMENTS</option>
+              <option value="QUARTERLY FISHERIES">QUARTERLY FISHERIES</option>
+              <option value="JANUARY 2026 LFS AND 2025 FIES SECOND VISIT">JANUARY 2026 LFS AND 2025 FIES SECOND VISIT</option>
+              <option value="COMMODITY FLOW SURVEY">COMMODITY FLOW SURVEY</option>
+              <option value="JANUARY 2026 CONSUMER EXPECTATION SURVEY">JANUARY 2026 CONSUMER EXPECTATION SURVEY</option>
+              <option value="FEBRUARY 2026 LFS">FEBRUARY 2026 LFS</option>
+              <option value="RETAIL PRICE SURVEY">RETAIL PRICE SURVEY</option>
+              <option value="2025 ULAFO AND INLAND FISHING">2025 ULAFO AND INLAND FISHING</option>
+              <option value="2025 FIES VISIT 2 – DATA PROCESSING">2025 FIES VISIT 2 – DATA PROCESSING</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newContractRef">Contract Reference (Optional)</label>
+            <select id="newContractRef">
+              <option value="">No contract</option>
+            </select>
+          </div>
+          <div id="addPersonnelError" class="error-message" style="display: none;"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeAddPersonnelModal()">Cancel</button>
+        <button type="submit" form="addPersonnelForm" class="btn btn-primary">Add Personnel</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

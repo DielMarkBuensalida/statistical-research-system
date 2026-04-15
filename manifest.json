@@ -1,0 +1,21 @@
+{
+  "name": "Research Platform",
+  "short_name": "ResearchHub",
+  "description": "Professional research document management platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e40af",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTAyNCAxMDI0IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNOSAxMDI0QzQgMTAyNCAwIDEwMjAgMCA5NzZWMHg5IDRjLTQtNC0xMiA0LTkgOVY5NzZIMTh2LTU1Nkg5OTB2NTU2aC05YzMtNSAwIDUtOSA5LTQgNCAwIDUgLTkgMTBIMHoiIGZpbGw9IiMxZTQwYWYiLz4KPC9zdmc+",
+      "sizes": "1024x1024",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xMiAxOTJDNyAxOTIgNCAxODggNCAxODBDNCAxNzIgNyAxNjggMTIgMTY4SDE4MFYxOTJIMTIiIGZpbGw9IiMxZTQwYWYiLz4KPC9zdmc+",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

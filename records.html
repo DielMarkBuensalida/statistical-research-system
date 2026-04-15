@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="User Dashboard - Manage Records and Projects">
+  <meta name="theme-color" content="#1e40af">
+  <title>User Dashboard - Records & Projects</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Dashboard-specific styles */
+    .dashboard-container {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Module Navigation */
+    .module-nav {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .module-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .module-nav-item:hover {
+      background: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    .module-nav-item.active {
+      background: var(--primary-color);
+      color: var(--bg-white);
+    }
+
+    .module-nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Category Navigation */
+    .category-nav {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .category-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .category-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text-dark);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .category-nav-item:hover {
+      background: var(--bg-light);
+    }
+
+    .category-nav-item.active {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+      font-weight: 500;
+    }
+
+    /* Search Box */
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    /* Project Tabs */
+    .project-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .project-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .project-tab:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .project-tab.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: var(--bg-white);
+    }
+
+    /* Records Grid */
+    .records-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .record-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .record-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 16px 20px;
+      background: var(--bg-light);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .record-processor {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .processor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .processor-badge.office-based {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+    }
+
+    .processor-badge.field-based {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+
+    .record-processor h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-dark);
+    }
+
+    .processor-id {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .record-body {
+      padding: 16px 20px;
+    }
+
+    .record-project {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    .record-project i {
+      color: var(--primary-color);
+    }
+
+    .record-details {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .detail-item i {
+      color: var(--text-muted);
+      width: 16px;
+      margin-top: 2px;
+    }
+
+    .detail-label {
+      font-weight: 500;
+      color: var(--text-muted);
+      min-width: 90px;
+    }
+
+    .detail-value {
+      color: var(--text-dark);
+      flex: 1;
+    }
+
+    .record-footer {
+      padding: 12px 20px;
+      background: var(--bg-light);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .record-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .record-date i {
+      margin-right: 6px;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-white);
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .stat-mini-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .stat-mini-icon.office {
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--primary-color);
+    }
+
+    .stat-mini-icon.field {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+
+    .stat-mini-icon.project {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning-color);
+    }
+
+    .stat-mini-content h4 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-dark);
+    }
+
+    .stat-mini-content p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .empty-state-icon {
+      font-size: 56px;
+      color: var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Modal Enhancements */
+    .modal-content {
+      max-width: 600px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .view-field {
+      margin-bottom: 16px;
+    }
+
+    .view-field-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .view-field-value {
+      font-size: 15px;
+      color: var(--text-dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard-container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .module-nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+      }
+
+      .module-nav-item {
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .record-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .record-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <i class="fas fa-folder-open"></i>
+        <span>User Dashboard</span>
+      </div>
+      <div class="navbar-user">
+        <span id="userEmail" class="user-email"></span>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm" title="Main Dashboard">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="admin.html" class="btn btn-primary btn-sm" id="adminLink" style="display:none;" title="Go to Admin Dashboard">
+          <i class="fas fa-crown"></i> Admin
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="logout()" title="Sign out">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-tasks"></i> Records & Projects</h1>
+        <p class="text-muted">Manage processor records and project assignments</p>
+      </div>
+      <button class="btn btn-primary" onclick="showAddRecordModal()">
+        <i class="fas fa-plus"></i> Add Record
+      </button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-mini">
+        <div class="stat-mini-icon office">
+          <i class="fas fa-building"></i>
+        </div>
+        <div class="stat-mini-content">
+          <h4 id="officeCount">0</h4>
+          <p>Office-Based</p>
+        </div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon field">
+          <i class="fas fa-map-marker-alt"></i>
+        </div>
+        <div class="stat-mini-content">
+          <h4 id="fieldCount">0</h4>
+          <p>Field-Based</p>
+        </div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon project">
+          <i class="fas fa-project-diagram"></i>
+        </div>
+        <div class="stat-mini-content">
+          <h4 id="projectCount">0</h4>
+          <p>Active Projects</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <!-- Module Navigation -->
+        <div class="module-nav">
+          <button class="module-tab module-nav-item active" data-module="records" onclick="switchModule('records')">
+            <i class="fas fa-folder"></i> RECORD
+          </button>
+          <button class="module-tab module-nav-item" data-module="projects" onclick="switchModule('projects')">
+            <i class="fas fa-project-diagram"></i> PER PROJECT
+          </button>
+          <a href="persons.html" class="module-tab module-nav-item" style="text-decoration: none;">
+            <i class="fas fa-users"></i> RECORDS
+          </a>
+          <a href="requirements.html" class="module-tab module-nav-item" style="text-decoration: none;">
+            <i class="fas fa-clipboard-check"></i> Requirements
+          </a>
+        </div>
+
+        <!-- Category Navigation (for Records) -->
+        <div class="category-nav" id="categoryNav">
+          <div class="category-title">COSW/SR Categories</div>
+          <button class="category-tab category-nav-item active" data-category="office-based" onclick="switchCategory('office-based')">
+            <i class="fas fa-building"></i> Office-Based
+          </button>
+          <button class="category-tab category-nav-item" data-category="field-based" onclick="switchCategory('field-based')">
+            <i class="fas fa-map-marker-alt"></i> Field-Based
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Search Box -->
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search by Processor ID, Project Name, or Requirements...">
+        </div>
+
+        <!-- Records Section -->
+        <div id="recordsSection">
+          <div class="project-tabs" id="projectTabs">
+            <!-- Project tabs will be rendered here -->
+          </div>
+          <div class="records-grid" id="recordsContent">
+            <!-- Records will be rendered here -->
+          </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div id="projectsSection" style="display: none;">
+          <div class="project-tabs" id="projectTabsProjects">
+            <!-- Project tabs will be rendered here -->
+          </div>
+          <div class="records-grid" id="projectsContent">
+            <!-- Project records will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Record Modal -->
+  <div id="recordModal" class="modal">
+    <div class="modal-overlay" onclick="closeModal('recordModal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-folder-plus"></i> <span id="modalTitle">Add New Record</span></h2>
+        <button class="modal-close" onclick="closeModal('recordModal')">&times;</button>
+      </div>
+      <form id="recordForm" onsubmit="saveRecord(event)">
+        <div class="modal-body">
+          <input type="hidden" id="recordId" value="">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="processorSelect">COSW/SR</label>
+              <div class="input-wrapper">
+                <i class="fas fa-user"></i>
+                <select id="processorSelect" required>
+                  <option value="">Select COSW/SR</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="projectSelect">Project</label>
+              <div class="input-wrapper">
+                <i class="fas fa-project-diagram"></i>
+                <select id="projectSelect" required>
+                  <option value="">Select Project</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="requirements">Requirements</label>
+            <div class="input-wrapper">
+              <i class="fas fa-list-ul"></i>
+              <input type="text" id="requirements" placeholder="Enter project requirements">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="projectDuration">Duration</label>
+              <div class="input-wrapper">
+                <i class="fas fa-clock"></i>
+                <input type="text" id="projectDuration" placeholder="e.g., 6 months">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="projectStartDate">Start Date</label>
+              <div class="input-wrapper">
+                <input type="date" id="projectStartDate">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('recordModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Record Modal -->
+  <div id="viewRecordModal" class="modal">
+    <div class="modal-overlay" onclick="closeViewModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-eye"></i> Record Details</h2>
+        <button class="modal-close" onclick="closeViewModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4 style="margin-top: 0; color: var(--primary-color);">Processor Information</h4>
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Processor ID</div>
+            <div class="view-field-value" id="viewProcessorId">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Full Name</div>
+            <div class="view-field-value" id="viewProcessorName">-</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Type</div>
+            <div class="view-field-value" id="viewProcessorType">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Project</div>
+            <div class="view-field-value" id="viewProject">-</div>
+          </div>
+        </div>
+
+        <h4 style="color: var(--primary-color);">Project Details</h4>
+        <div class="view-field">
+          <div class="view-field-label">Requirements</div>
+          <div class="view-field-value" id="viewRequirements">-</div>
+        </div>
+        <div class="form-row">
+          <div class="view-field">
+            <div class="view-field-label">Duration</div>
+            <div class="view-field-value" id="viewDuration">-</div>
+          </div>
+          <div class="view-field">
+            <div class="view-field-label">Start Date</div>
+            <div class="view-field-value" id="viewStartDate">-</div>
+          </div>
+        </div>
+
+        <div class="view-field">
+          <div class="view-field-label">Created</div>
+          <div class="view-field-value" id="viewCreatedAt">-</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        <button type="button" class="btn btn-primary" onclick="closeViewModal(); document.getElementById('viewRecordModal').classList.remove('show'); setTimeout(() => { const id = document.getElementById('viewProcessorId').textContent; const records = window.dashboardState?.records || []; const record = records.find(r => r.processor?.processor_id === id); if(record) editRecord(record.id); }, 300);">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/supabase-config.js"></script>
+  <script type="module" src="js/user-dashboard.js"></script>
+</body>
+</html>
+
